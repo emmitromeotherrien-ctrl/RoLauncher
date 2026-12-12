@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-theme="navy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoLauncher - Your Roblox. All in one place.</title>
+<meta name="description" content="Manage multiple Roblox accounts, launch them together and arrange your windows automatically.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="styles.css">
+<script src="config.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#"><img src="favicon.svg" alt="" width="28" height="28"><span>RoLauncher</span></a>
+  <nav aria-label="Dashboard">
+    <a href="#accounts">Accounts</a><a href="#windows">Windows</a><a href="#layouts">Layouts</a>
+  </nav>
+  <div class="stats">
+    <span class="chip" id="stat-accounts">0 accounts</span>
+    <span class="chip" id="stat-windows">0 active windows</span>
+    <span class="chip" id="stat-comp"><i class="dot"></i><b>Companion offline</b></span>
+  </div>
+  <div class="actions">
+    <button class="btn ghost" id="btn-help">Help</button>
+    <button class="btn ghost" id="btn-settings">Settings</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Your Roblox. All in one place.</h1>
+    <p>Add your accounts, pick a layout, press launch.</p>
+  </section>
+  <div id="banner" class="banner" hidden></div>
+
+  <section id="accounts" class="panel">
+    <div class="panel-head">
+      <h2>Account Manager</h2>
+      <div class="row">
+        <button class="btn ghost" id="btn-select-all">Select all</button>
+        <button class="btn" id="btn-launch-selected">Launch selected</button>
+        <button class="btn primary" id="btn-add">+ Add Roblox Account</button>
+      </div>
+    </div>
+    <div id="account-grid" class="grid"></div>
+  </section>
+
+  <section id="windows" class="panel">
+    <div class="panel-head"><h2>Arrange windows</h2></div>
+    <p class="muted" id="arrange-note">Choose how many windows to tile across your screen.</p>
+    <div id="layout-picker" class="layout-picker" role="radiogroup" aria-label="Window layout"></div>
+    <div class="row"><button class="btn primary" id="btn-arrange">Arrange Windows</button></div>
+  </section>
+
+  <section id="layouts" class="panel">
+    <div class="panel-head"><h2>Saved layouts</h2></div>
+    <form id="layout-form" class="row">
+      <input id="layout-name" placeholder="Layout name, e.g. Farming layout" maxlength="40" required>
+      <button class="btn">Save current selection</button>
+    </form>
+    <div id="layout-list" class="grid small"></div>
+  </section>
+</main>
+
+<footer>RoLauncher is not affiliated with Roblox Corporation. Sign-in always happens on roblox.com.</footer>
+
+<dialog id="dlg-add">
+  <form method="dialog" class="dlg-body" id="add-form">
+    <h3>Add Roblox Account</h3>
+    <p class="muted">RoLauncher never sees your password, cookies or 2-step codes.</p>
+    <ol class="steps">
+      <li><b>Sign in on Roblox.</b> <span id="add-step1-note"></span><br>
+        <button type="button" class="btn" id="btn-open-login">Open Roblox sign-in</button></li>
+      <li><b>Come back and enter that account's username</b> so RoLauncher can show its picture.<br>
+        <input id="add-username" placeholder="Roblox username" autocomplete="off" maxlength="20"></li>
+      <li><b>Optional nickname</b><br><input id="add-nick" placeholder="e.g. Main, Alt 2" maxlength="24"></li>
+    </ol>
+    <p class="error" id="add-error" role="alert"></p>
+    <div class="row end"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn primary" id="btn-add-save" value="x">Save account</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-settings">
+  <form method="dialog" class="dlg-body" id="settings-form">
+    <h3>Settings</h3>
+    <label>Default window layout<select id="set-layout"></select></label>
+    <label>When launching, open<select id="set-target"><option value="home">Roblox home</option><option value="place">A specific game (place ID)</option></select></label>
+    <label id="lbl-place">Place ID<input id="set-place" inputmode="numeric" placeholder="e.g. 920587237" maxlength="15"></label>
+    <label>Delay between launches (seconds)<input id="set-stagger" type="number" min="0" max="30"></label>
+    <label class="check"><input id="set-auto" type="checkbox"> Arrange windows automatically after launching</label>
+    <label class="check"><input id="set-connect" type="checkbox"> Check for the companion app when RoLauncher opens</label>
+    <label>Theme<select id="set-theme"><option value="navy">Navy</option><option value="black">Pure black</option></select></label>
+    <h4>Companion app</h4>
+    <label>Pairing token<input id="set-token" placeholder="Paste the token from the companion app" autocomplete="off"></label>
+    <label>Port<input id="set-port" type="number" min="1024" max="65535"></label>
+    <div class="row"><button type="button" class="btn" id="btn-test">Test connection</button><span id="test-result" class="muted"></span></div>
+    <div class="row"><a class="btn ghost" id="lnk-download" target="_blank" rel="noopener" hidden>Download companion</a></div>
+    <div class="row end"><button class="btn primary" value="x">Done</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-help">
+  <form method="dialog" class="dlg-body">
+    <h3>How RoLauncher works</h3>
+    <p><b>The website</b> stores your accounts and layouts on this device only and works on its own.</p>
+    <p><b>The Windows companion</b> opens a separate browser profile for each account, opens Roblox sign-in, and arranges windows. Browsers can't control other apps, so it is required for those features.</p>
+    <p><b>Pairing:</b> run the companion, copy its token, and paste it in Settings.</p>
+    <p><b>Limits:</b> separate browser profiles don't guarantee separate Roblox game clients. Whether several clients can run at once depends on what Roblox supports. RoLauncher doesn't bypass that.</p>
+    <p><b>Android:</b> use the built-in split-screen or multi-window feature of your device.</p>
+    <div class="row end"><button class="btn primary" value="x">Got it</button></div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
